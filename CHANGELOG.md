@@ -14,6 +14,7 @@ Semua perubahan penting pada proyek belajar-cpp dicatat di file ini. Format meng
 ### Fixed
 - `/api/og-image.ts` (dan dependency `@vercel/og`) dihapus — ternyata dead code, `BaseLayout.astro` tidak pernah memanggilnya sama sekali (og:image selalu fallback ke `og-default.png` statis), padahal CHANGELOG lama repo ini mencatat route ini seharusnya dipakai dinamis. Kasus yang sama seperti yang sudah diperbaiki di belajar-golang. Sisa referensi mati `ssr.noExternal: ['@vercel/og']` di `astro.config.mjs` ikut dibersihkan.
 - CI E2E test sering gagal random ("strict mode violation: locator('h1') resolved to 5 elements") — Astro Dev Toolbar (aktif karena CI menjalankan `astro dev`, bukan build production; adapter Vercel tidak mendukung `astro preview`) menyuntik elemen `<h1>` tambahan dari panel Islands/Audit/Settings. Diperbaiki dengan `devToolbar.enabled: !process.env.CI` di `astro.config.mjs` — toolbar tetap aktif untuk dev lokal biasa.
+- Judul tab beranda versi Indonesia tergandakan ("Belajar C++ | Belajar C++") karena layout selalu menambahkan nama situs di belakang judul halaman, padahal judul beranda sudah berupa nama situs itu sendiri. Nama situs sekarang hanya ditambahkan bila belum ada di judul.
 
 ## [2026-08-24] (update 19) — Security & Build Fixes
 
