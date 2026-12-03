@@ -26,7 +26,7 @@
 
 Platform ini mengajarkan **C++ modern (C++17)** dari nol, langsung bisa dicoba di browser tanpa install apapun.
 
-Bagian dari [ekosistem disinauni](https://disinauni.my.id) bersama [Belajar Python](https://github.com/disinauni/belajar-python), [Belajar SQL](https://github.com/disinauni/belajar-sql), [Belajar Golang](https://github.com/disinauni/belajar-golang), dan [Belajar Rust](https://github.com/disinauni/belajar-rust).
+Bagian dari [ekosistem disinauni](https://disinauni.my.id) bersama [Belajar Python](https://github.com/disinauni/belajar-python), [Belajar SQL](https://github.com/disinauni/belajar-sql), [Belajar Golang](https://github.com/disinauni/belajar-golang), [Belajar Rust](https://github.com/disinauni/belajar-rust), dan [Belajar Matematika](https://github.com/disinauni/belajar-matematika).
 
 **Ditujukan untuk:**
 - Siswa SMP & SMA yang belajar C++ untuk pertama kali
