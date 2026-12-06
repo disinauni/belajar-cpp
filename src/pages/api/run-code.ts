@@ -102,23 +102,40 @@ export const POST: APIRoute = async ({ request }) => {
     }
   }
 
+  // Judge0 is unreachable or refuses submissions (e.g. the free public
+  // instance is down). Answer 503, not 502: Cloudflare in front of
+  // *.disinauni.my.id replaces origin 502/504 bodies with its own plain
+  // "error code: 502" text, so the client would never see this message.
+  const serviceUnavailable = () =>
+    new Response(
+      JSON.stringify({ error: 'Code execution service is temporarily unavailable', code: 'SERVICE_UNAVAILABLE' }),
+      {
+        status: 503,
+        headers: { 'Content-Type': 'application/json', 'Retry-After': '60' },
+      }
+    )
+
   try {
     // Submit code
-    const submitRes = await fetch(`${JUDGE0_URL}/submissions?base64_encoded=true&wait=false`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        source_code: Buffer.from(code).toString('base64'),
-        language_id: 54, // C++ (GCC)
-        stdin: stdin ? Buffer.from(stdin).toString('base64') : '',
-      }),
-    })
+    let submitRes: Response
+    try {
+      submitRes = await fetch(`${JUDGE0_URL}/submissions?base64_encoded=true&wait=false`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          source_code: Buffer.from(code).toString('base64'),
+          language_id: 54, // C++ (GCC)
+          stdin: stdin ? Buffer.from(stdin).toString('base64') : '',
+        }),
+      })
+    } catch (err) {
+      console.error('Judge0 unreachable:', err)
+      return serviceUnavailable()
+    }
 
     if (!submitRes.ok) {
-      return new Response(JSON.stringify({ error: 'Submission failed' }), {
-        status: 502,
-        headers: { 'Content-Type': 'application/json' },
-      })
+      console.error('Judge0 submission failed:', submitRes.status)
+      return serviceUnavailable()
     }
 
     const { token } = await submitRes.json()
@@ -127,12 +144,13 @@ export const POST: APIRoute = async ({ request }) => {
     for (let i = 0; i < 10; i++) {
       await new Promise(r => setTimeout(r, 1000))
 
+      // A failed poll is retried, like a non-OK one, until the attempts run out.
       const pollRes = await fetch(
         `${JUDGE0_URL}/submissions/${token}?base64_encoded=true&fields=stdout,stderr,compile_output,status,time,memory`,
         { headers }
-      )
+      ).catch(() => null)
 
-      if (!pollRes.ok) continue
+      if (!pollRes?.ok) continue
 
       const result = await pollRes.json()
 
