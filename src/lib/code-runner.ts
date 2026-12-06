@@ -101,6 +101,29 @@ export async function runCode(options: RunCodeOptions): Promise<RunCodeResult> {
  * Proxy route version — uses server-side API key
  * This is preferred when deployed (hides API key from client)
  */
+/** A non-OK answer from /api/run-code, with its HTTP status and the server's error code if any. */
+export class RunCodeError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code?: string,
+    message?: string
+  ) {
+    super(message ?? `API error: ${status}`)
+    this.name = 'RunCodeError'
+  }
+}
+
+/**
+ * Message for a run that failed because the code execution service is down,
+ * so learners know it is not their code. Null for any other failure.
+ */
+export function serviceUnavailableMessage(err: unknown, lang: 'id' | 'en'): string | null {
+  if (!(err instanceof RunCodeError) || (err.status !== 503 && err.code !== 'SERVICE_UNAVAILABLE')) return null
+  return lang === 'id'
+    ? 'Layanan untuk menjalankan kode sedang gangguan. Ini bukan kesalahan kodemu; coba lagi beberapa menit lagi.'
+    : 'The service that runs code is having problems right now. This is not a mistake in your code; try again in a few minutes.'
+}
+
 export async function runCodeViaProxy(options: RunCodeOptions): Promise<RunCodeResult> {
   const res = await fetch('/api/run-code', {
     method: 'POST',
@@ -110,8 +133,14 @@ export async function runCodeViaProxy(options: RunCodeOptions): Promise<RunCodeR
   })
 
   if (!res.ok) {
-    const error = await res.text()
-    throw new Error(`API error: ${res.status} — ${error}`)
+    const text = await res.text()
+    let body: { error?: string; code?: string } = {}
+    try {
+      body = JSON.parse(text)
+    } catch {
+      // Not JSON, e.g. an error page from a proxy in front of the site.
+    }
+    throw new RunCodeError(res.status, body.code, `API error: ${res.status} — ${body.error ?? text}`)
   }
 
   return res.json()

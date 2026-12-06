@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { clsx } from 'clsx'
 import { Button } from '../ui/Button'
-import { runCodeViaProxy, getDisplayOutput } from '../../lib/code-runner'
+import { runCodeViaProxy, getDisplayOutput, serviceUnavailableMessage } from '../../lib/code-runner'
 import type { Language } from '../../types/lesson'
 
 interface CodePlaygroundProps {
@@ -189,13 +189,16 @@ export function CodePlayground({
         setMatched(true)
         onSuccess?.()
       }
-    } catch {
-      setOutput('Tidak dapat terhubung ke server. Coba lagi nanti.')
+    } catch (err) {
+      setOutput(
+        serviceUnavailableMessage(err, lang) ??
+          (lang === 'id' ? 'Tidak dapat terhubung ke server. Coba lagi nanti.' : 'Cannot connect to the server. Try again later.')
+      )
       setIsError(true)
     } finally {
       setIsRunning(false)
     }
-  }, [code, stdin, expectedOutput, onSuccess])
+  }, [code, stdin, expectedOutput, onSuccess, lang])
 
   const handleCopy = useCallback(() => {
     navigator.clipboard.writeText(code).then(() => {
