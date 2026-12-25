@@ -12,6 +12,7 @@ Semua perubahan penting pada proyek belajar-cpp dicatat di file ini. Format meng
 - README: [Belajar Matematika](https://github.com/disinauni/belajar-matematika) ditambahkan ke daftar situs saudara di paragraf ekosistem disinauni.
 - README: [Belajar Fisika](https://github.com/disinauni/belajar-fisika) ditambahkan ke daftar situs saudara di paragraf ekosistem disinauni.
 - README: [Belajar Logika](https://github.com/disinauni/belajar-logika) ditambahkan ke daftar situs saudara di paragraf ekosistem disinauni.
+- README: [Belajar Algoritma](https://github.com/disinauni/belajar-algoritma) ditambahkan ke daftar situs saudara di paragraf ekosistem disinauni.
 
 ### Fixed
 - `/api/og-image.ts` (dan dependency `@vercel/og`) dihapus — ternyata dead code, `BaseLayout.astro` tidak pernah memanggilnya sama sekali (og:image selalu fallback ke `og-default.png` statis), padahal CHANGELOG lama repo ini mencatat route ini seharusnya dipakai dinamis. Kasus yang sama seperti yang sudah diperbaiki di belajar-golang. Sisa referensi mati `ssr.noExternal: ['@vercel/og']` di `astro.config.mjs` ikut dibersihkan.
